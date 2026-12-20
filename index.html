@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Испанский: слова</title>
+<style>
+  :root { --bg:#f5f5f2; --card:#fff; --text:#1d1d1b; --muted:#77776f; --line:#d9d9d2; --ok:#2e9e5b; --bad:#d64545; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg:#1b1b19; --card:#262624; --text:#efefea; --muted:#9a9a92; --line:#3d3d39; }
+  }
+  :root[data-theme="dark"] { --bg:#1b1b19; --card:#262624; --text:#efefea; --muted:#9a9a92; --line:#3d3d39; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background:var(--bg); color:var(--text); font:18px/1.4 system-ui,-apple-system,Segoe UI,sans-serif; }
+  .app { width:100%; max-width:480px; padding:16px; padding-bottom:max(16px, env(safe-area-inset-bottom)); }
+  @media (max-width: 600px) { body { align-items:flex-start; } .app { padding-top:20px; } }
+  .top { display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:15px; margin-bottom:12px; gap:8px; min-height:30px; }
+  .top .btns { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+  .top button { background:none; border:1px solid var(--line); color:var(--muted); border-radius:8px; padding:4px 10px; cursor:pointer; font:inherit; font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:28px 20px; text-align:center; }
+  .word { font-size:34px; font-weight:600; margin:8px 0 24px; word-break:break-word; }
+  .word.long { font-size:24px; }
+  .opts { display:grid; gap:10px; }
+  .opt { padding:14px 16px; border:1.5px solid var(--line); background:var(--card); color:var(--text);
+         border-radius:12px; font:inherit; cursor:pointer; text-align:left; transition:background .1s; }
+  .opt:hover:not(:disabled) { background:var(--bg); }
+  .opt:disabled { cursor:default; }
+  .opt.ok { background:var(--ok); border-color:var(--ok); color:#fff; }
+  .opt.bad { background:var(--bad); border-color:var(--bad); color:#fff; }
+  .opt .n { color:var(--muted); margin-right:10px; font-size:14px; }
+  .opt.ok .n, .opt.bad .n { color:#ffffffcc; }
+  .next { margin-top:16px; width:100%; padding:12px; border:none; border-radius:12px; background:var(--text); color:var(--bg);
+          font:inherit; cursor:pointer; visibility:hidden; }
+  .next.show { visibility:visible; }
+  .msg { color:var(--muted); font-size:16px; margin:0 0 16px; }
+  .msg.err { color:var(--bad); }
+  .pick { display:inline-block; padding:12px 18px; border-radius:12px; background:var(--text); color:var(--bg); cursor:pointer; border:none; font:inherit; }
+  .label { font-weight:600; margin:18px 0 10px; }
+  .counts { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .counts button { padding:16px 0; font:inherit; font-size:22px; font-weight:600; border:1.5px solid var(--line);
+                   background:var(--card); color:var(--text); border-radius:12px; cursor:pointer; }
+  .counts button:hover:not(:disabled) { background:var(--bg); }
+  .counts button:disabled { opacity:.4; cursor:default; }
+  .big { font-size:30px; font-weight:600; margin:4px 0 14px; }
+  .mistakes { text-align:left; margin:0 0 18px; padding:0; list-style:none; font-size:16px; }
+  .mistakes li { padding:6px 0; border-top:1px solid var(--line); }
+  .mistakes li span { color:var(--muted); }
+  .foot { text-align:center; color:var(--muted); font-size:13px; margin-top:12px; min-height:18px; }
+  .foot.err { color:var(--bad); }
+  .title { font-size:26px; font-weight:600; margin:0 0 18px; }
+  .modes { display:grid; gap:12px; }
+  .mode { display:block; width:100%; text-align:left; padding:16px 18px; border:1.5px solid var(--line); border-radius:14px;
+          background:var(--card); color:var(--text); font:inherit; cursor:pointer; }
+  .mode:hover { background:var(--bg); }
+  .mode b { display:block; font-size:19px; }
+  .mode span { color:var(--muted); font-size:14px; }
+  .linkbtn { background:none; border:none; color:var(--muted); font:inherit; font-size:14px; text-decoration:underline; cursor:pointer; margin-top:18px; }
+  .rule { text-align:left; }
+  .rule .tag { color:var(--muted); font-size:13px; margin-bottom:8px; }
+  .rule .t { font-size:22px; font-weight:600; margin-bottom:10px; }
+  .rule .x { font-size:17px; }
+  .rule .e { font-size:16px; color:var(--muted); margin-top:12px; padding-top:12px; border-top:1px solid var(--line); white-space:pre-line; }
+  .book { text-align:left; }
+  .book .title { margin-bottom:6px; }
+  .book .b { padding:18px 0; border-top:1px solid var(--line); }
+  .book .b:first-of-type { border-top:none; padding-top:6px; }
+  .nav { display:flex; gap:10px; margin-top:20px; }
+  .nav button { flex:1; padding:12px; border:1.5px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); font:inherit; cursor:pointer; }
+  .nav button.main { background:var(--text); color:var(--bg); border-color:var(--text); }
+  .nav button:disabled { opacity:.4; cursor:default; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <span id="stats"></span>
+    <span class="btns">
+      <button id="back" hidden>←</button>
+      <button id="menu" hidden>Меню</button>
+      <button id="reload" hidden title="Перечитать слова и темы с сайта">⟳ перечитать</button>
+      <button id="dir" hidden></button>
+    </span>
+  </div>
+  <div class="card" id="card"></div>
+  <div class="foot" id="foot"></div>
+</div>
+
+<script src="xlsx.full.min.js"></script>
+<script>
+/* ================= настройки ================= */
+const STREAK_TO_HIDE = 3;   // столько раз подряд верно -> слово прячется
+const HIDE_DAYS = 7;        // на столько дней
+const ZERO = { shown:0, correct:0, streak:0, last:"", hiddenUntil:"" };
+
+// книга = один xlsx: основной (words.xlsx) или тема (topics/<название>.xlsx)
+// {file, name, main, words:[], phrases:[]}; элемент: {es, ru, active, shown, correct, streak, last, hiddenUntil}
+let MAIN = null, TOPICS = [], RULES = [];
+let ruleQ = null, ruleI = 0;
+let reverse = false;
+try { reverse = localStorage.getItem("dir") === "1"; } catch(e) {}
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+const fmt = d => d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+const today = () => fmt(new Date());
+const inDays = n => { const d = new Date(); d.setDate(d.getDate()+n); return fmt(d); };
+const shuffle = a => { for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nfc = s => String(s).normalize("NFC");
+const isOff = v => ["0","нет","no","false","н","n","-"].includes(String(v ?? "").trim().toLowerCase());
+const allBooks = () => MAIN ? [MAIN, ...TOPICS] : [];
+
+/* ================= Telegram ================= */
+let tg = null, curBack = null;
+
+function loadSdk() {
+  return new Promise(res => {
+    if (window.Telegram && window.Telegram.WebApp) return res();
+    const inTg = /tgWebApp/.test(location.hash) || !!window.TelegramWebviewProxy;
+    const s = document.createElement("script");
+    s.src = "https://telegram.org/js/telegram-web-app.js";
+    s.onload = s.onerror = () => res();
+    setTimeout(res, inTg ? 10000 : 2500);
+    document.head.append(s);
+  });
+}
+
+function initTelegram() {
+  const w = window.Telegram && window.Telegram.WebApp;
+  if (!w || !w.platform || w.platform === "unknown") return;   // обычный браузер
+  tg = w;
+  try { tg.ready(); tg.expand(); } catch(e) {}
+  applyTheme();
+  try { tg.onEvent("themeChanged", applyTheme); } catch(e) {}
+  try { tg.BackButton.onClick(() => { if (curBack) curBack(); }); } catch(e) {}
+}
+
+function applyTheme() {
+  if (!tg) return;
+  const dark = tg.colorScheme === "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  const bg = dark ? "#1b1b19" : "#f5f5f2";
+  try { tg.setHeaderColor(bg); tg.setBackgroundColor(bg); } catch(e) {}
+}
+
+function haptic(type) { try { tg && tg.HapticFeedback.notificationOccurred(type); } catch(e) {} }
+
+function ask(text) {
+  return new Promise(res => {
+    if (tg && tg.showConfirm) { try { return tg.showConfirm(text, res); } catch(e) {} }
+    res(confirm(text));
+  });
+}
+
+/* ================= чтение Excel ================= */
+function parseDate(v) {
+  if (v === null || v === undefined || v === "") return "";
+  if (v instanceof Date) return fmt(v);
+  const s = String(v).trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[0];
+  return "";
+}
+
+function parseItems(sheet) {
+  if (!sheet) return [];
+  const rows = XLSX.utils.sheet_to_json(sheet, {header:1, blankrows:false});
+  const seen = new Set(), out = [];
+  rows.forEach((r, i) => {
+    const es = String(r[0] ?? "").trim(), ru = String(r[1] ?? "").trim();
+    if (!es || !ru) return;
+    if (i === 0 && /^(испанск|spanish|español|слово|word|фраза)/i.test(es)) return;
+    const key = es.toLowerCase() + "|" + ru.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push({ es, ru, active: !isOff(r[2]), ...ZERO });   // прогресс берётся не из Excel, а из хранилища
+  });
+  return out;
+}
+
+function parseRules(sheet) {
+  if (!sheet) return [];
+  const rows = XLSX.utils.sheet_to_json(sheet, {header:1, blankrows:false});
+  const out = [];
+  rows.forEach((r, i) => {
+    const title = String(r[0] ?? "").trim(), text = String(r[1] ?? "").trim();
+    if (!title && !text) return;
+    if (i === 0 && /^(заголовок|тема|правило|title)/i.test(title)) return;
+    out.push({title, text, examples: String(r[2] ?? "").trim(), active: !isOff(r[3])});
+  });
+  return out;
+}
+
+async function fetchBuf(url) {
+  const r = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now());
+  if (!r.ok) throw new Error(url + ": " + r.status);
+  return r.arrayBuffer();
+}
+
+/* ================= список тем без сервера ================= */
+// 1) спрашиваем у GitHub, какие файлы лежат в topics (новые темы видны сразу, без правки списков)
+// 2) если не вышло: topics/index.json  3) если и его нет: последний удачный список
+function repoFromLocation() {
+  const parts = location.pathname.split("/").filter(Boolean).map(decodeURIComponent).filter(p => !/\.html?$/i.test(p));
+  const q = new URLSearchParams(location.search).get("repo");
+  if (q && /^[\w.-]+\/[\w.-]+$/.test(q)) return {slug: q, sub: ""};
+  const m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
+  if (!m) return null;
+  if (!parts.length) return {slug: `${m[1]}/${m[1]}.github.io`, sub: ""};
+  const rest = parts.slice(1).join("/");
+  return {slug: `${m[1]}/${parts[0]}`, sub: rest ? rest + "/" : ""};
+}
+
+const cleanNames = names => [...new Set(names.map(String))]
+  .filter(n => /\.xlsx$/i.test(n) && !/^[_.~]/.test(n))
+  .sort((a, b) => nfc(a).toLowerCase().localeCompare(nfc(b).toLowerCase(), "ru"));
+
+async function listTopics() {
+  const repo = repoFromLocation();
+  if (repo) {
+    try {
+      const r = await fetch(`https://api.github.com/repos/${repo.slug}/contents/${repo.sub}topics`, {headers:{Accept:"application/vnd.github+json"}});
+      if (r.ok) {
+        const names = cleanNames((await r.json()).filter(x => x.type === "file").map(x => x.name));
+        try { localStorage.setItem("topiclist", JSON.stringify(names)); } catch(e) {}
+        return names;
+      }
+    } catch(e) {}
+  }
+  try {
+    const r = await fetch("topics/index.json?t=" + Date.now());
+    if (r.ok) { const names = cleanNames(await r.json()); if (names.length) return names; }
+  } catch(e) {}
+  try { return cleanNames(JSON.parse(localStorage.getItem("topiclist") || "[]")); } catch(e) { return []; }
+}
+
+async function loadTopicBook(name) {
+  // файлы, загруженные с Mac, могут иметь «разобранные» буквы (NFD): пробуем обе записи имени
+  for (const v of [...new Set([name, nfc(name), name.normalize("NFD")])]) {
+    try {
+      const wb = XLSX.read(await fetchBuf("topics/" + encodeURIComponent(v)), {type:"array"});
+      return {
+        file: "topics/" + nfc(name), main: false,
+        name: nfc(name).replace(/\.xlsx$/i, "").replace(/^\d+[\s._-]+/, ""),
+        words: parseItems(wb.Sheets["Слова"] || wb.Sheets[wb.SheetNames[0]]),
+        phrases: parseItems(wb.Sheets["Фразы"])
+      };
+    } catch(e) {}
+  }
+  return null;
+}
+
+/* ================= прогресс: облако Telegram или этот браузер ================= */
+// Ключи облака: только A-Z a-z 0-9 _ -, значение до 4096 символов -> прогресс книги режем на куски по 3800.
+// Слово в прогрессе узнаётся по короткому хэшу «испанский|русский», поэтому правка слова сбрасывает его прогресс.
+const CHUNK = 3800;
+const h32 = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, "0"); };
+const bookKey = b => h32(nfc(b.file));
+const itemId = (deck, it) => h32((deck === "words" ? "w" : "p") + "|" + nfc(it.es).toLowerCase() + "|" + nfc(it.ru).toLowerCase());
+const d2n = d => d ? d.replace(/-/g, "") : "0";
+const n2d = n => /^\d{8}$/.test(n) ? `${n.slice(0,4)}-${n.slice(4,6)}-${n.slice(6,8)}` : "";
+
+const cloudCall = fn => new Promise((res, rej) => {
+  const t = setTimeout(() => rej(new Error("облако не отвечает")), 8000);
+  try { fn((err, val) => { clearTimeout(t); err ? rej(new Error(String(err))) : res(val); }); } catch(e) { clearTimeout(t); rej(e); }
+});
+const cloudSet = (k, v) => cloudCall(cb => tg.CloudStorage.setItem(k, v, cb));
+const cloudRemove = keys => cloudCall(cb => tg.CloudStorage.removeItems(keys, cb));
+async function cloudGetMany(keys) {
+  const out = {};
+  for (let i = 0; i < keys.length; i += 20) Object.assign(out, await cloudCall(cb => tg.CloudStorage.getItems(keys.slice(i, i + 20), cb)) || {});
+  return out;
+}
+const cloudAvailable = () => !!(tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9"));
+
+let cloudOn = false;
+const cache = {};   // bk -> {n, chunks} что сейчас лежит в облаке
+
+function parseProgress(text) {
+  const map = new Map();
+  String(text || "").split(";").forEach(e => {
+    const p = e.split(",");
+    if (p.length < 6 || p[0].length !== 8) return;
+    map.set(p[0], { shown: +p[1] || 0, correct: +p[2] || 0, streak: +p[3] || 0, last: n2d(p[4]), hiddenUntil: n2d(p[5]) });
+  });
+  return map;
+}
+
+function applyProgress(book, map) {
+  for (const deck of ["words", "phrases"]) for (const it of book[deck]) {
+    const p = map.get(itemId(deck, it));
+    if (p) Object.assign(it, p);
+  }
+}
+
+async function loadAllProgress(books) {
+  const maps = new Map();
+  if (cloudAvailable()) {
+    try {
+      const nVals = await cloudGetMany(books.map(b => `p_${bookKey(b)}_n`));
+      const need = [];
+      books.forEach(b => {
+        const bk = bookKey(b), n = parseInt(nVals[`p_${bk}_n`]) || 0;
+        cache[bk] = { n, chunks: Array(n).fill("") };
+        for (let i = 0; i < n; i++) need.push(`p_${bk}_${i}`);
+      });
+      const vals = await cloudGetMany(need);
+      books.forEach(b => {
+        const bk = bookKey(b), c = cache[bk];
+        c.chunks = c.chunks.map((_, i) => vals[`p_${bk}_${i}`] || "");
+        maps.set(b, parseProgress(c.chunks.join(";")));
+      });
+      cloudOn = true;
+      return maps;
+    } catch (e) {
+      cloudOn = false;
+      setFoot("Облако Telegram недоступно: прогресс хранится только на этом устройстве", true);
+    }
+  }
+  books.forEach(b => {
+    let t = ""; try { t = localStorage.getItem("p_" + bookKey(b)) || ""; } catch(e) {}
+    maps.set(b, parseProgress(t));
+  });
+  return maps;
+}
+
+async function saveBook(book) {
+  const bk = bookKey(book), entries = [];
+  for (const deck of ["words", "phrases"]) for (const it of book[deck])
+    if (it.shown > 0 || it.streak > 0 || it.hiddenUntil)
+      entries.push([itemId(deck, it), it.shown, it.correct, it.streak, d2n(it.last), d2n(it.hiddenUntil)].join(","));
+  const chunks = []; let cur = "";
+  for (const e of entries) {
+    if (cur && cur.length + e.length + 1 > CHUNK) { chunks.push(cur); cur = ""; }
+    cur += (cur ? ";" : "") + e;
+  }
+  if (cur) chunks.push(cur);
+  try { localStorage.setItem("p_" + bk, chunks.join(";")); } catch(e) {}   // копия на этом устройстве
+  if (!cloudOn) return "local";
+  const c = cache[bk] || (cache[bk] = { n: 0, chunks: [] });
+  for (let i = 0; i < chunks.length; i++)
+    if (c.chunks[i] !== chunks[i]) { await cloudSet(`p_${bk}_${i}`, chunks[i]); c.chunks[i] = chunks[i]; }
+  if (c.n !== chunks.length) {
+    await cloudSet(`p_${bk}_n`, String(chunks.length));
+    if (c.n > chunks.length) await cloudRemove(Array.from({length: c.n - chunks.length}, (_, k) => `p_${bk}_${chunks.length + k}`));
+    c.n = chunks.length; c.chunks.length = chunks.length;
+  }
+  return "cloud";
+}
+
+const dirty = new Set();
+let saveTimer = null;
+function setFoot(t, err) { $("foot").textContent = t; $("foot").className = "foot" + (err ? " err" : ""); }
+function requestSave(book) { dirty.add(book); clearTimeout(saveTimer); saveTimer = setTimeout(doSave, 600); }
+async function flushSave() { if (saveTimer) { clearTimeout(saveTimer); await doSave(); } }
+async function doSave() {
+  saveTimer = null;
+  const books = [...dirty]; dirty.clear();
+  try {
+    let where = "local";
+    for (const b of books) where = await saveBook(b);
+    setFoot(where === "cloud" ? "Прогресс сохранён в Telegram" : "Прогресс сохранён на этом устройстве");
+  } catch (e) { books.forEach(b => dirty.add(b)); setFoot("Не удалось сохранить: " + e.message, true); }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushSave(); });
+window.addEventListener("pagehide", () => { flushSave(); });
+
+async function resetProgress() {
+  if (!(await ask("Сбросить весь прогресс по словам, предложениям и темам? Сами слова останутся."))) return;
+  for (const b of allBooks()) {
+    for (const deck of ["words", "phrases"]) for (const it of b[deck]) Object.assign(it, ZERO);
+    dirty.add(b);
+  }
+  clearTimeout(saveTimer); await doSave();
+  showHome();
+}
+
+/* ================= загрузка всего ================= */
+async function loadEverything() {
+  setTop(); $("card").innerHTML = `<p class="msg">Загружаю слова…</p>`;
+  const [mainBuf, names] = await Promise.all([fetchBuf("words.xlsx"), listTopics()]);
+  const wb = XLSX.read(mainBuf, {type:"array"});
+  const main = { file: "words.xlsx", name: "Основной курс", main: true,
+                 words: parseItems(wb.Sheets["Слова"] || wb.Sheets[wb.SheetNames[0]]), phrases: parseItems(wb.Sheets["Фразы"]) };
+  if (main.words.length < 4) throw new Error(`в words.xlsx только ${main.words.length} слов(а), нужно минимум 4`);
+  const topics = (await Promise.all(names.map(loadTopicBook))).filter(Boolean);
+  const all = [main, ...topics];
+  const maps = await loadAllProgress(all);
+  all.forEach(b => applyProgress(b, maps.get(b)));
+  MAIN = main; TOPICS = topics; RULES = parseRules(wb.Sheets["Правила"]); ruleQ = null;
+  showHome();
+}
+
+function showError(e) {
+  S.mode = "start"; setTop();
+  $("card").innerHTML = `<p class="msg err">Не удалось загрузить слова: ${esc(e.message || e)}</p>
+    <p class="msg">Страницу нужно открывать по адресу на GitHub Pages, а не как файл с компьютера.</p>
+    <button class="pick" id="retry">Повторить</button>`;
+  $("retry").onclick = boot;
+}
+
+$("reload").onclick = async () => {
+  await flushSave();
+  try { await loadEverything(); setFoot("Слова и темы перечитаны"); } catch (e) { showError(e); }
+};
+
+/* ================= экраны ================= */
+const S = { mode:"start", deck:"words", book:null, queue:[], idx:0, right:0, mistakes:[], cur:null, answered:false, correctIdx:-1, timer:null };
+
+function setTop({menu=false, reload=false, dir=false, back=null} = {}) {
+  $("menu").hidden = !menu; $("reload").hidden = !reload; $("dir").hidden = !dir;
+  $("back").hidden = !back; $("back").onclick = back;
+  $("dir").textContent = reverse ? "RU → ES" : "ES → RU";
+  $("stats").textContent = "";
+  curBack = back || (menu ? showHome : null);
+  try { if (tg) curBack ? tg.BackButton.show() : tg.BackButton.hide(); } catch(e) {}
+}
+
+const isHidden = w => w.hiddenUntil && w.hiddenUntil > today();
+const available = items => items.filter(w => w.active && !isHidden(w));
+const activeRules = () => RULES.map((r, i) => i).filter(i => RULES[i].active && (RULES[i].title || RULES[i].text));
+
+function showHome() {
+  clearTimeout(S.timer); S.mode = "home"; setTop({reload:true});
+  const nr = activeRules().length, aw = available(MAIN.words).length, ap = available(MAIN.phrases).length;
+  $("card").innerHTML = `<div class="title">Испанский</div><div class="modes">
+    <button class="mode" data-go="rules"><b>Правила</b><span>${nr} в случайном порядке или подряд</span></button>
+    <button class="mode" data-go="words"><b>Квиз по словам</b><span>основной курс · к повторению: ${aw} из ${MAIN.words.length}</span></button>
+    <button class="mode" data-go="phrases"><b>Предложения с переводом</b><span>основной курс · к повторению: ${ap} из ${MAIN.phrases.length}</span></button>
+    <button class="mode" data-go="topics"><b>Темы</b><span>${TOPICS.length ? "тем: " + TOPICS.length : "пока нет тем"}</span></button>
+  </div><button class="linkbtn" id="reset">Сбросить прогресс</button>`;
+  $("card").querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
+    const g = b.dataset.go;
+    if (g === "rules") showRules(true); else if (g === "topics") showTopics(); else showDeckMenu(g, MAIN);
+  });
+  $("reset").onclick = resetProgress;
+}
+
+/* ---- правила ---- */
+function currentRule(advance) {
+  const act = activeRules();
+  if (!act.length) return null;
+  if (!ruleQ || ruleQ.some(i => !RULES[i] || !RULES[i].active)) { ruleQ = shuffle(act); ruleI = 0; }
+  else if (advance) { ruleI++; if (ruleI >= ruleQ.length) { ruleQ = shuffle(act); ruleI = 0; } }
+  return RULES[ruleQ[ruleI]];
+}
+
+function showRules(advance, back) {
+  S.mode = "rules"; setTop({menu:true});
+  if (back && ruleQ && ruleI > 0) ruleI--;
+  const r = currentRule(advance && !back);
+  if (!r) { $("card").innerHTML = `<p class="msg">Нет активных правил. Добавьте их на листе «Правила» в words.xlsx.</p>`; return; }
+  $("card").innerHTML = `<div class="rule"><div class="tag">Правило ${ruleI + 1} из ${ruleQ.length}</div>
+    <div class="t">${esc(r.title)}</div><div class="x">${esc(r.text)}</div>
+    ${r.examples ? `<div class="e">${esc(r.examples)}</div>` : ""}</div>
+    <div class="nav"><button id="prevRule" ${ruleI === 0 ? "disabled" : ""}>←</button><button id="nextRule" class="main">Другое правило →</button></div>
+    <div class="nav"><button id="allRules">Читать все подряд, как в книге</button></div>`;
+  $("prevRule").onclick = () => showRules(false, true);
+  $("nextRule").onclick = () => showRules(true);
+  $("allRules").onclick = showRulesBook;
+}
+
+function showRulesBook() {
+  S.mode = "rulesbook"; setTop({menu:true, back: () => showRules(false)});
+  const ids = activeRules();
+  $("card").innerHTML = `<div class="book"><div class="title">Правила</div>` + ids.map((i, n) => {
+    const r = RULES[i];
+    return `<section class="rule b"><div class="tag">${n + 1} из ${ids.length}</div>
+      <div class="t">${esc(r.title)}</div><div class="x">${esc(r.text)}</div>
+      ${r.examples ? `<div class="e">${esc(r.examples)}</div>` : ""}</section>`;
+  }).join("") + `</div>`;
+  window.scrollTo(0, 0);
+}
+
+/* ---- темы ---- */
+function showTopics() {
+  S.mode = "topics"; setTop({menu:true});
+  if (!TOPICS.length) {
+    $("card").innerHTML = `<div class="title">Темы</div><p class="msg">В папке topics на GitHub пока нет файлов. Загрузите туда файл темы и нажмите «⟳ перечитать» в главном меню.</p>`; return;
+  }
+  const row = (b, i) => `<button class="mode" data-i="${i}"><b>${esc(b.name)}</b><span>слов: ${b.words.length} · предложений: ${b.phrases.length} · к повторению: ${available(b.words).length + available(b.phrases).length}</span></button>`;
+  $("card").innerHTML = `<div class="title">Темы</div><div class="modes">${TOPICS.map(row).join("")}</div>`;
+  $("card").querySelectorAll("[data-i]").forEach(b => b.onclick = () => showTopic(TOPICS[+b.dataset.i]));
+}
+
+function showTopic(book) {
+  S.mode = "topic"; setTop({menu:true, back:showTopics});
+  $("card").innerHTML = `<div class="title">${esc(book.name)}</div><div class="modes">
+    <button class="mode" data-d="words"><b>Квиз по словам</b><span>к повторению: ${available(book.words).length} из ${book.words.length}</span></button>
+    <button class="mode" data-d="phrases"><b>Предложения с переводом</b><span>к повторению: ${available(book.phrases).length} из ${book.phrases.length}</span></button>
+  </div>`;
+  $("card").querySelectorAll("[data-d]").forEach(b => b.onclick = () => showDeckMenu(b.dataset.d, book));
+}
+
+/* ---- меню квиза ---- */
+function showDeckMenu(deck, book) {
+  clearTimeout(S.timer); S.mode = "deckmenu"; S.deck = deck; S.book = book;
+  setTop({menu:true, dir:true, back: book.main ? null : () => showTopic(book)});
+  const items = book[deck], isW = deck === "words";
+  const title = book.main ? (isW ? "Квиз по словам" : "Предложения с переводом") : `${book.name}: ${isW ? "слова" : "предложения"}`;
+  const avail = available(items).length, off = items.filter(w => !w.active).length, hid = items.filter(w => w.active && isHidden(w)).length;
+  if (items.length < 4) {
+    $("card").innerHTML = `<div class="title">${esc(title)}</div>
+      <p class="msg">На листе «${isW ? "Слова" : "Фразы"}» меньше 4 строк (файл ${esc(book.file)}). Добавьте строки, загрузите файл на GitHub и нажмите «⟳ перечитать».</p>`;
+    return;
+  }
+  let info = `К повторению доступно: <b>${avail}</b> из ${items.length}`;
+  const extra = [];
+  if (hid) extra.push(`выучены и спрятаны: ${hid}`);
+  if (off) extra.push(`отключены: ${off}`);
+  if (extra.length) info += `<br><span style="font-size:14px">${extra.join(" · ")}</span>`;
+  $("card").innerHTML = `<div class="title">${esc(title)}</div>
+    <p class="msg">${info}</p>
+    <div class="label">${avail ? "Сколько повторить?" : "Сейчас нечего повторять: загляните позже или включите строки в файле"}</div>
+    <div class="counts">${[10,20,30,50].map(n => `<button data-n="${n}" ${avail ? "" : "disabled"}>${n}</button>`).join("")}</div>`;
+  $("card").querySelectorAll("[data-n]").forEach(b => b.onclick = () => startSession(deck, book, +b.dataset.n));
+}
+
+/* ---- квиз ---- */
+// чем реже элемент показывали и чем чаще ошибались, тем выше шанс попасть в выборку
+const weightOf = w => (1 + (w.shown - w.correct)) / (1 + w.shown);
+
+function pickSession(items, n) {
+  return available(items)
+    .map(w => ({w, k: Math.log(1 - Math.random()) / weightOf(w)}))   // взвешенная выборка без повторов
+    .sort((a, b) => b.k - a.k).slice(0, n).map(x => x.w);
+}
+
+function startSession(deck, book, n) {
+  S.deck = deck; S.book = book; S.queue = shuffle(pickSession(book[deck], n)); S.idx = 0; S.right = 0; S.mistakes = [];
+  S.mode = "quiz"; setTop({menu:true, dir:true});
+  $("card").innerHTML = `<div class="word" id="word"></div><div class="opts" id="opts"></div><button class="next" id="next"></button>`;
+  $("next").onclick = nextQ;
+  renderQ();
+}
+
+function makeOptions(w, items, q, a) {
+  let pool = items.filter(x => x.active); if (pool.length < 4) pool = items;
+  const norm = s => s.toLowerCase();
+  let cands = pool.filter(x => x !== w && norm(x[q]) !== norm(w[q]));
+  if (S.deck === "phrases") {          // для фраз берём похожие по словам: так труднее угадать
+    const tok = s => new Set(s.toLowerCase().match(/[\p{L}]+/gu) || []);
+    const t = tok(w[a]);
+    cands = cands.map(x => { let o = 0; tok(x[a]).forEach(k => { if (t.has(k)) o++; }); return {x, s: o + Math.random()*1.5}; })
+                 .sort((m, n) => n.s - m.s).map(c => c.x);
+  } else cands = shuffle(cands);
+  const used = new Set([norm(w[a])]), wrong = [];
+  for (const x of cands) {
+    if (wrong.length === 3) break;
+    const k = norm(x[a]); if (used.has(k)) continue;
+    used.add(k); wrong.push(x);
+  }
+  return shuffle([w, ...wrong]);
+}
+
+function qStats() { $("stats").textContent = `${S.idx + 1} / ${S.queue.length} · верно ${S.right}`; }
+
+function renderQ() {
+  S.answered = false;
+  const w = S.cur = S.queue[S.idx];
+  const q = reverse ? "ru" : "es", a = reverse ? "es" : "ru";
+  $("word").textContent = w[q];
+  $("word").className = "word" + (w[q].length > 18 ? " long" : "");
+  const opts = makeOptions(w, S.book[S.deck], q, a);
+  S.correctIdx = opts.indexOf(w);
+  const box = $("opts"); box.innerHTML = "";
+  opts.forEach((o, i) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = `<span class="n">${i+1}</span>`;
+    b.append(o[a]);
+    b.onclick = () => choose(i);
+    box.append(b);
+  });
+  $("next").classList.remove("show");
+  $("next").textContent = S.idx === S.queue.length - 1 ? "Завершить (Enter)" : "Дальше (Enter)";
+  qStats();
+}
+
+function choose(i) {
+  if (S.mode !== "quiz" || S.answered) return;
+  S.answered = true;
+  const w = S.cur, ok = i === S.correctIdx;
+  const btns = [...document.querySelectorAll(".opt")];
+  btns.forEach(b => b.disabled = true);
+  btns[S.correctIdx].classList.add("ok");
+  w.shown++; w.last = today();
+  if (ok) {
+    S.right++; w.correct++; w.streak++;
+    if (w.streak >= STREAK_TO_HIDE) { w.hiddenUntil = inDays(HIDE_DAYS); w.streak = 0; }
+    haptic("success");
+    S.timer = setTimeout(nextQ, 700);
+  } else {
+    btns[i].classList.add("bad");
+    w.streak = 0; S.mistakes.push(w);
+    haptic("error");
+    $("next").classList.add("show");
+  }
+  requestSave(S.book);
+  qStats();
+}
+
+function nextQ() {
+  clearTimeout(S.timer);
+  if (S.mode !== "quiz" || !S.answered) return;
+  S.idx++;
+  if (S.idx >= S.queue.length) showDone(); else renderQ();
+}
+
+function showDone() {
+  S.mode = "done"; setTop({menu:true});
+  const li = S.mistakes.map(w => `<li>${esc(w.es)} <span>— ${esc(w.ru)}</span></li>`).join("");
+  $("card").innerHTML = `
+    <div class="big">Верно ${S.right} из ${S.queue.length}</div>
+    ${li ? `<div class="label" style="margin-top:0">Ошибки</div><ul class="mistakes">${li}</ul>` : `<p class="msg">Без ошибок!</p>`}
+    <button class="pick" id="again">Ещё раз</button>`;
+  $("again").onclick = () => showDeckMenu(S.deck, S.book);
+}
+
+$("menu").onclick = () => showHome();
+$("dir").onclick = () => {
+  reverse = !reverse; $("dir").textContent = reverse ? "RU → ES" : "ES → RU";
+  try { localStorage.setItem("dir", reverse ? "1" : "0"); } catch(e) {}
+  if (S.mode === "quiz" && !S.answered) renderQ();
+};
+
+document.addEventListener("keydown", e => {
+  if (S.mode === "quiz") {
+    if (e.key >= "1" && e.key <= "4") choose(+e.key - 1);
+    else if ((e.key === "Enter" || e.key === " ") && S.answered) { e.preventDefault(); nextQ(); }
+  } else if (S.mode === "rules") {
+    if (e.key === "ArrowRight" || e.key === "Enter") showRules(true);
+    else if (e.key === "ArrowLeft") showRules(false, true);
+  }
+});
+
+/* ================= старт ================= */
+async function boot() {
+  try { await loadEverything(); } catch (e) { showError(e); }
+}
+(async () => { await loadSdk(); initTelegram(); await boot(); })();
+</script>
+</body>
+</html>
